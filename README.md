@@ -1,52 +1,70 @@
-# SMSGuard
+<div align="center">
+  <img src="SMSGuard/Assets.xcassets/AppIcon.appiconset/icon-1024.png" width="120" alt="SMSGuard Logo">
+  <h1>SMSGuard</h1>
+  <p>iOS 中文短信过滤器 · 纯本地处理，无网络、无数据上传</p>
+  <p>
+    <a href="https://github.com/boommanpro/ios-sms-guard/actions"><img src="https://img.shields.io/badge/build-passing-brightgreen" alt="Build"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
+    <a href="https://boommanpro.github.io/ios-sms-guard/"><img src="https://img.shields.io/badge/docs-GitHub%20Pages-orange" alt="Docs"></a>
+    <img src="https://img.shields.io/badge/platform-iOS%2016%2B-lightgrey" alt="Platform">
+    <img src="https://img.shields.io/badge/language-Swift-orange" alt="Language">
+  </p>
+</div>
 
-中文短信过滤器（iOS），基于 `ILMessageFilterExtension` 实现，**纯本地处理，无网络、无数据上传**。
+基于 `ILMessageFilterExtension`，参考 [Bouncer](https://github.com/afterxleep/Bouncer) 的设计思路，针对中文短信场景重写了规则引擎与预设规则库。
 
-参考 [Bouncer](https://github.com/afterxleep/Bouncer) 的设计思路，针对中文短信场景重写了规则引擎与预设规则库。
+## ✨ 功能特性
 
-## 功能
+- **关键词 / 正则匹配** — 支持匹配发件人或正文，正则带安全检查与超时保护
+- **四类归类动作** — 放行 / 垃圾 / 交易（订单·财务·提醒·其他）/ 促销（优惠·优惠券·其他）
+- **内置中文预设规则库** — 诈骗、验证码、快递、金融、营销话术、号段
+- **规则可编辑** — 新增 / 编辑 / 删除，即时生效
+- **App 内测试模拟器** — 输入发件人 + 正文，立即查看命中规则与归类，无需真发短信
+- **诊断页** — App Group 健康检查、规则统计、系统日志查看指引
 
-- **关键词 / 正则匹配**：支持匹配发件人或正文，正则带安全检查与超时保护
-- **四类归类动作**：放行 / 垃圾 / 交易（订单·财务·提醒·其他）/ 促销（优惠·优惠券·其他）
-- **内置中文预设规则库**：诈骗、验证码、快递、金融、营销话术、号段
-- **规则可编辑**：新增 / 编辑 / 删除，即时生效
-- **App 内测试模拟器**：输入发件人 + 正文，立即查看命中规则与归类，无需真发短信
-- **诊断页**：App Group 健康检查、规则统计、系统日志查看指引
+## 📸 截图
 
-## 架构
+| 规则管理 | 预设导入 |
+|---|---|
+| <img src="docs/1.jpg" width="280" alt="规则管理"> | <img src="docs/2.jpg" width="280" alt="预设导入"> |
+
+| 测试模拟器 | 诊断 |
+|---|---|
+| <img src="docs/3.jpg" width="280" alt="测试模拟器"> | <img src="docs/4.jpg" width="280" alt="诊断"> |
+
+| 使用引导 |
+|---|
+| <img src="docs/5.jpg" width="280" alt="使用引导"> |
+
+## 🤖 AI Coding 提示词
+
+本项目通过 AI Coding 完成。完整的提示词演进（三版：从朴素需求 → 可测架构 → 把踩过的坑前置成约束）与经验总结见：
+
+👉 **[docs/prompt.md](docs/prompt.md)**
+
+想复现本项目、或借鉴「如何用 AI Coding 做一个 iOS App」的方法论，可直接参考该文档。配套讲解与截图展示见 [GitHub Pages](https://boommanpro.github.io/ios-sms-guard/)。
+
+## 🏗 架构
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                        iPhone 收到短信                    │
-└────────────────────────────┬────────────────────────────┘
-                             │
-                             ▼
-              ┌──────────────────────────────┐
-              │ iOS: 发件人在通讯录？          │
-              └──────────────┬───────────────┘
-                  是 │                │ 否
-        直接进主收件箱 │                ▼
-                  │     ┌────────────────────────────┐
-                  │     │ 唤醒 SMS Filter 扩展        │
-                  │     │ (SMSShieldFilter)           │
-                  │     └──────────────┬─────────────┘
-                  │                    ▼
-                  │     ┌────────────────────────────┐
-                  │     │ 扩展读 App Group 的 filters │
-                  │     │ .json → MatchEngine 匹配    │
-                  │     └──────────────┬─────────────┘
-                  │                    ▼
-                  │     ┌────────────────────────────┐
-                  │     │ 返回 ILMessageFilterAction  │
-                  │     │  allow / junk / transaction │
-                  │     │  / promotion / none         │
-                  │     └──────────────┬─────────────┘
-                  │                    ▼
-                  │   主收件箱 / 垃圾 / 交易 / 促销 / 未知
-                  └────────────────────────────────────────
+iPhone 收到短信
+      │
+      ▼
+iOS: 发件人在通讯录？ ── 是 ──► 直接进主收件箱（扩展不触发）
+      │ 否
+      ▼
+唤醒 SMS Filter 扩展（SMSShieldFilter）
+      │
+      ▼
+扩展读 App Group 的 filters.json → MatchEngine 匹配
+      │
+      ▼
+返回 ILMessageFilterAction
+  allow / junk / transaction / promotion / none
+      │
+      ▼
+主收件箱 / 垃圾 / 交易 / 促销 / 未知发件人
 ```
-
-### 三层结构
 
 | 层 | 目录 | 职责 | 可测试性 |
 |----|------|------|---------|
@@ -56,7 +74,7 @@
 
 主 App 与扩展通过 **App Group**（`group.com.boommanpro.smsfilter`）共享 `filters.json`，扩展每次收信现读。
 
-## iOS SMS Filter 工作原理
+## 📱 iOS SMS Filter 工作原理
 
 1. **只有未知发件人（不在通讯录）的短信才会经过扩展**。通讯录联系人的短信 iOS 直接送主收件箱，扩展不触发。
 2. 需在「设置 > 信息 > 未知与过滤信息」开启「过滤未知发件人」并选中 SMSGuard。
@@ -68,15 +86,17 @@
    - `.none` → 未知发件人区
 4. **通知由 iOS 系统控制，扩展无法抑制**。促销/交易类短信仍可能提示，仅垃圾类默认静音。
 
-## 安装
+## 🚀 快速开始
 
 ### 环境要求
 
-- macOS + Xcode 16+
-- [xcodegen](https://github.com/yonaskolb/XcodeGen)：`brew install xcodegen`
-- Apple ID（免费开发者签名可用，但扩展签名 7 天过期需重装）
+| 要求 | 版本 |
+|---|---|
+| macOS + Xcode | 16+ |
+| xcodegen | 最新（`brew install xcodegen`） |
+| Apple ID | 免费开发者签名可用（扩展 7 天过期需重装） |
 
-### 步骤
+### 安装步骤
 
 ```bash
 # 1. 克隆
@@ -86,11 +106,11 @@ cd ios-sms-guard
 # 2. 生成 Xcode 工程
 xcodegen generate
 
-# 3. 用 Xcode 打开，在 SMSGuard 与 SMSShieldFilter 两个 target 的 Signing & Capabilities 里选自己的 Team
+# 3. 用 Xcode 打开，在 SMSGuard 与 SMSShieldFilter 两个 target 的 Signing 选自己的 Team
 open SMSGuard.xcodeproj
 ```
 
-**真机安装**（需 iPhone 已解锁并信任电脑）：
+**真机一键安装**（需 iPhone 已解锁并信任电脑）：
 
 ```bash
 # 修改 build_and_install.sh 里的 DEVICE_UDID 为你的设备 UDID
@@ -100,19 +120,10 @@ open SMSGuard.xcodeproj
 ### 在 iPhone 上开启过滤（必做）
 
 1. 设置 > 通用 > VPN与设备管理 > 信任开发者证书
-2. 打开 SMSGuard > 「预设」>「一键导入全部预设」
+2. 打开 SMSGuard >「预设」>「一键导入全部预设」
 3. 设置 > 信息 > 未知与过滤信息 > 开启「过滤未知发件人」> SMS 过滤列表选 **SMSGuard**
 
-## 使用
-
-- **规则 tab**：新增 / 编辑 / 删除自定义规则
-- **预设 tab**：一键导入内置中文规则库
-- **测试 tab**：输入发件人 + 正文，模拟扩展匹配结果，查看命中哪条规则
-- **诊断 tab**：检查 App Group 读写、规则统计、查看系统日志方法
-
-被分类的短信在「信息」App 左上角筛选里查看：垃圾 / 交易 / 促销 / 未知发件人。
-
-## 测试
+## 🧪 测试
 
 ```bash
 xcodebuild -scheme SMSGuard \
@@ -122,7 +133,7 @@ xcodebuild -scheme SMSGuard \
 
 单元测试覆盖诈骗 / 验证码 / 快递 / 促销 / 白名单优先级 / 号段正则等中文短信场景，见 `SMSGuardTests/MatchEngineTests.swift`。
 
-## 风险点与限制
+## ⚠️ 风险点与限制
 
 | 风险 | 说明 | 应对 |
 |------|------|------|
@@ -132,26 +143,46 @@ xcodebuild -scheme SMSGuard \
 | 扩展代码可能被缓存 | 安装新版后系统或用旧二进制 | 重启 iPhone 强制加载新扩展 |
 | 扩展沙箱无网络 | 不能云端查询规则 | 纯本地规则，主 App 负责更新 |
 
-## 项目结构
+## 📁 项目结构
 
 ```
 .
-├── project.yml                 # xcodegen 工程配置（工程源文件）
-├── build_and_install.sh        # 一键构建安装脚本
-├── Shared/                     # 内核（App + 扩展 + 测试共用）
-│   ├── MatchEngine.swift       # 纯函数匹配引擎
-│   ├── FilterStoreFile.swift   # App Group 读写
-│   ├── PresetRules.swift       # 中文预设规则库
-│   ├── AppGroupConfig.swift    # App Group 配置
-│   └── Models/                 # Filter / SMSMessage 模型
-├── SMSGuard/                   # 主 App
-│   ├── App/                    # RootView / RuleStore / 入口
-│   └── Views/                  # 规则 / 预设 / 测试 / 诊断 / 引导
-├── SMSShieldFilter/            # ILMessageFilterExtension
+├── docs/                      # 截图 + AI Coding 提示词 + GitHub Pages
+│   ├── prompt.md              # 三版提示词演进与经验总结
+│   └── 1~5.jpg                # App 截图
+├── project.yml                # xcodegen 工程配置（工程源文件）
+├── build_and_install.sh       # 一键构建安装脚本
+├── Shared/                    # 内核（App + 扩展 + 测试共用）
+│   ├── MatchEngine.swift      # 纯函数匹配引擎
+│   ├── FilterStoreFile.swift  # App Group 读写
+│   ├── PresetRules.swift      # 中文预设规则库
+│   └── Models/                # Filter / SMSMessage 模型
+├── SMSGuard/                  # 主 App
+│   ├── App/                   # RootView / RuleStore / 入口
+│   └── Views/                 # 规则 / 预设 / 测试 / 诊断 / 引导
+├── SMSShieldFilter/           # ILMessageFilterExtension
 │   └── MessageFilterExtension.swift
-└── SMSGuardTests/              # 单元测试
+└── SMSGuardTests/             # 单元测试
 ```
 
-## License
+## 🤝 贡献
 
-MIT
+1. Fork 本项目
+2. 创建功能分支（`git checkout -b feature/xxx`）
+3. 提交更改（`git commit -m 'Add xxx'`）
+4. 推送到分支（`git push origin feature/xxx`）
+5. 开启 Pull Request
+
+## 📄 许可证
+
+本项目采用 MIT 许可证 — 详见 [LICENSE](LICENSE) 文件。
+
+---
+
+<div align="center">
+
+[**GitHub Pages**](https://boommanpro.github.io/ios-sms-guard/) · [**AI Coding 提示词**](docs/prompt.md) · [**Issues**](https://github.com/boommanpro/ios-sms-guard/issues)
+
+<sub>由 AI Coding 驱动 ☕️</sub>
+
+</div>
