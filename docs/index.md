@@ -12,21 +12,17 @@ layout: default
 
 ## 📸 App 截图
 
-<div align="center">
-
 | 规则管理 | 预设导入 |
-|---|---|
+|:---:|:---:|
 | <img src="1.jpg" width="260" alt="规则管理"> | <img src="2.jpg" width="260" alt="预设导入"> |
 
 | 测试模拟器 | 诊断 |
-|---|---|
+|:---:|:---:|
 | <img src="3.jpg" width="260" alt="测试模拟器"> | <img src="4.jpg" width="260" alt="诊断"> |
 
 | 使用引导 |
-|---|
+|:---:|
 | <img src="5.jpg" width="260" alt="使用引导"> |
-
-</div>
 
 ---
 
