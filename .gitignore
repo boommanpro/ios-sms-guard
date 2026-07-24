@@ -1,13 +1,43 @@
 # macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+Icon?
 
-# Xcode 构建产物
+# Xcode
 build/
 DerivedData/
 *.xcuserstate
+*.xcuserdatad
 xcuserdata/
 *.xccheckout
 *.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
 
-# xcodegen：project.yml 是工程源文件，.xcodeproj 为生成产物
-SMSGuard.xcodeproj/
+# Swift Package Manager
+.build/
+Package.resolved
+
+# CocoaPods
+Pods/
+
+# Carthage
+Carthage/Build/
+
+# fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# xcodegen: project.yml 是工程源文件，.xcodeproj 为生成产物
+*.xcodeproj/
+*.xcworkspace/
+
+# Misc
+*.swp
+*.lock
+.DS_Store?
