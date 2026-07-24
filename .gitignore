@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Xcode 构建产物
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.moved-aside
+
+# xcodegen：project.yml 是工程源文件，.xcodeproj 为生成产物
+SMSGuard.xcodeproj/

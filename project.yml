@@ -1,0 +1,100 @@
+name: SMSGuard
+options:
+  bundleIdPrefix: com.boommanpro
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: zh-Hans
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_LANGUAGE: zh-Hans
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: V93WYL4VRP
+    CODE_SIGN_IDENTITY: "Apple Development"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+targets:
+  SMSGuard:
+    type: application
+    platform: iOS
+    sources:
+      - path: SMSGuard
+      - path: Shared
+    info:
+      path: SMSGuard/Info.plist
+      properties:
+        CFBundleDisplayName: SMSGuard
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: ""
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSUserTrackingUsageDescription: SMSGuard 仅在本地过滤短信，不上传任何数据。
+    settings:
+      base:
+        PRODUCT_NAME: SMSGuard
+        PRODUCT_BUNDLE_IDENTIFIER: com.boommanpro.smsfilter
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_ENTITLEMENTS: SMSGuard/SMSGuard.entitlements
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - target: SMSShieldFilter
+
+  SMSShieldFilter:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: SMSShieldFilter
+      - path: Shared
+    info:
+      path: SMSShieldFilter/Info.plist
+      properties:
+        CFBundleDisplayName: SMSGuardFilter
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.identitylookup.message-filter
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).MessageFilterExtension
+    settings:
+      base:
+        PRODUCT_NAME: SMSShieldFilter
+        PRODUCT_BUNDLE_IDENTIFIER: com.boommanpro.smsfilter.extension
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_ENTITLEMENTS: SMSShieldFilter/SMSShieldFilter.entitlements
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        GENERATE_INFOPLIST_FILE: NO
+
+  SMSGuardTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SMSGuardTests
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_NAME: SMSGuardTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.boommanpro.smsguard.tests
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        GENERATE_INFOPLIST_FILE: NO
+
+schemes:
+  SMSGuard:
+    build:
+      targets:
+        SMSGuard: all
+        SMSShieldFilter: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - SMSGuardTests
+    archive:
+      config: Release
